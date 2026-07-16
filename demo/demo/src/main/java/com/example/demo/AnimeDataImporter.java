@@ -22,8 +22,7 @@ public class AnimeDataImporter implements CommandLineRunner {
             System.out.println("Database vuoto. Inizio importazione di Details.csv...");
             
             try {
-                // Assicurati che il percorso del file CSV sia corretto per il tuo PC
-                Reader in = new FileReader("percorso/del/tuo/file/Details.csv");
+                Reader in = new FileReader("../../datasets/Details.csv");
                 Iterable<CSVRecord> records = CSVFormat.DEFAULT
                         .builder()
                         .setHeader()
@@ -33,11 +32,14 @@ public class AnimeDataImporter implements CommandLineRunner {
 
                 for (CSVRecord record : records) {
                     AnimeDetails anime = new AnimeDetails();
-                    // anime.setTitolo(record.get("NomeColonnaTitolo"));
-                    // Imposta gli altri campi qui
-                    
+    
+                    // Usa i nomi corretti creati nel file AnimeDetails
+                    anime.setMalId(Long.parseLong(record.get("mal_id"))); 
+                    anime.setTitle(record.get("title"));
+
                     repository.save(anime);
                 }
+                
                 System.out.println("Importazione completata con successo!");
             } catch (Exception e) {
                 System.out.println("Errore durante l'importazione: " + e.getMessage());

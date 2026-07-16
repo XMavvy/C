@@ -8,7 +8,7 @@ public class AnimeDetails {
 
     @Id
     @Column(name = "mal_id")
-    private Long malId; // L'ID di MyAnimeList
+    private Long malId; 
 
     @Column(nullable = false, columnDefinition = "TEXT")
     private String title;
@@ -30,5 +30,31 @@ public class AnimeDetails {
     // Costruttore vuoto obbligatorio
     public AnimeDetails() {}
 
-    // DA FARE: Genera i Getter e Setter con IntelliJ per tutti questi campi!
+    // --- GETTER E SETTER ---
+    public Long getMalId() { return malId; }
+    public void setMalId(Long malId) { this.malId = malId; }
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public String getTitleJapanese() { return titleJapanese; }
+    public void setTitleJapanese(String titleJapanese) { this.titleJapanese = titleJapanese; }
+
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public String getYear() { return year; }
+    public void setYear(String year) { this.year = year; }
+
+    public String getEpisodes() { return episodes; }
+    public void setEpisodes(String episodes) { this.episodes = episodes; }
+
+    public String getSynopsis() { return synopsis; }
+    public void setSynopsis(String synopsis) { this.synopsis = synopsis; }
+
+    public String getImage_url() { return image_url; }
+    public void setImage_url(String image_url) { this.image_url = image_url; }
 }
