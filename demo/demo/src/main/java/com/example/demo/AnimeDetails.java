@@ -1,4 +1,4 @@
-package com.progetto.tweb.anime;
+package com.example.demo;
 
 import jakarta.persistence.*;
 

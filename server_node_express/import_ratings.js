@@ -23,9 +23,10 @@ async function importData() {
                 username: row.username,
                 anime_id: parseInt(row.anime_id),
                 status: row.status,
-                score: parseInt(row.score),
-                is_rewatching: parseFloat(row.is_rewatching),
-                num_watched_episodes: parseInt(row.num_watched_episodes)
+                // Usiamo l'operatore ternario: se c'è un valore lo convertiamo, altrimenti salviamo null o 0
+                score: row.score ? parseInt(row.score) : null,
+                is_rewatching: row.is_rewatching ? parseFloat(row.is_rewatching) : 0,
+                num_watched_episodes: row.num_watched_episodes ? parseInt(row.num_watched_episodes) : 0
             });
 
             if (batch.length >= BATCH_SIZE) {
