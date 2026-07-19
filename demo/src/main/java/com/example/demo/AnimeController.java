@@ -9,21 +9,20 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/anime")
-@CrossOrigin(origins = "*") // Permette al server Express e al frontend di fare richieste senza essere bloccati
+@CrossOrigin(origins = "*")
 public class AnimeController {
 
+    // Qui ora chiamiamo il Service, NON il Repository
     @Autowired
-    private AnimeDetailsRepository repository;
+    private AnimeService animeService;
 
-    // Endpoint di test per verificare che l'API sia online
     @GetMapping("/status")
     public String checkStatus() {
         return "Il server Spring Boot è online e pronto a ricevere richieste!";
     }
 
-    // Endpoint principale che restituisce i dati degli anime
     @GetMapping
     public List<AnimeDetails> getAllAnime() {
-        return repository.findAll();
+        return animeService.getAllAnime();
     }
 }
