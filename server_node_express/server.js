@@ -41,3 +41,15 @@ app.get('/api/characters', async (req, res) => {
 app.listen(PORT, () => {
     console.log(`Main Server in ascolto sulla porta ${PORT}`);
 });
+
+// Nuova rotta proxy verso il microservizio MongoDB per i Profiles
+app.get('/api/profiles', async (req, res) => {
+    try {
+        // Il Main Server reindirizza la richiesta al server MongoDB sulla porta 3001
+        const response = await axios.get('http://127.0.0.1:3001/api/profiles');
+        res.json(response.data);
+    } catch (error) {
+        console.error("Errore di comunicazione con il server MongoDB:", error.message);
+        res.status(500).json({ error: "Impossibile recuperare i dati dal backend MongoDB" });
+    }
+});
