@@ -9,7 +9,7 @@ app.use(cors());
 app.use(express.json());
 
 // Connessione al database NoSQL
-mongoose.connect('mongodb://127.0.0.1:27017/anime_project')
+mongoose.connect('mongodb://127.0.0.1:27017/tweb_anime_db')
     .then(() => console.log('Connesso con successo a MongoDB!'))
     .catch(err => console.error('Errore di connessione a MongoDB:', err));
 
