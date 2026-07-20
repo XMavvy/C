@@ -19,7 +19,7 @@ const profileSchema = new mongoose.Schema({
 const Profile = mongoose.model('Profile', profileSchema);
 
 // 2. Connessione e Importazione
-mongoose.connect('mongodb://127.0.0.1:27017/anime_project')
+mongoose.connect('mongodb://127.0.0.1:27017/tweb_anime_db')
     .then(async () => {
         console.log('Connesso a MongoDB. Controllo dei dati esistenti...');
         

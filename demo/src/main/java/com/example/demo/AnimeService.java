@@ -2,7 +2,8 @@ package com.example.demo;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class AnimeService {
@@ -10,7 +11,8 @@ public class AnimeService {
     @Autowired
     private AnimeDetailsRepository repository;
 
-    public List<AnimeDetails> getAllAnime() {
-        return repository.findAll();
+    // Sostituisci List con Page e aggiungi Pageable
+    public Page<AnimeDetails> getAllAnime(Pageable pageable) {
+        return repository.findAll(pageable);
     }
 }
