@@ -1,32 +1,45 @@
 package com.example.demo;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/anime")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "*") // Permette la comunicazione CORS con il Gateway Node.js
 public class AnimeController {
 
     @Autowired
     private AnimeService animeService;
 
-    @GetMapping("/status")
-    public String checkStatus() {
-        return "Il server Spring Boot è online e pronto a ricevere richieste!";
-    }
-
-    // Aggiungi parametri per gestire la paginazione
+    /**
+     * Endpoint per ottenere la lista degli anime con paginazione.
+     * Risponde a: GET http://localhost:8080/api/anime?page=0&size=20
+     */
     @GetMapping
-    public Page<AnimeDetails> getAllAnime(
+    public ResponseEntity<Page<AnimeDetails>> getAllAnime(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return animeService.getAllAnime(PageRequest.of(page, size));
+        
+        Page<AnimeDetails> animePage = animeService.getAllAnime(page, size);
+        return ResponseEntity.ok(animePage);
+    }
+
+    /**
+     * Endpoint per ottenere i dettagli di un singolo anime tramite il suo ID (malId).
+     * Risponde a: GET http://localhost:8080/api/anime/{id}
+     */
+    @GetMapping("/{id}")
+    public ResponseEntity<AnimeDetails> getAnimeById(@PathVariable Long id) {
+        AnimeDetails anime = animeService.getAnimeById(id);
+        
+        if (anime != null) {
+            // Ritorna l'oggetto anime con stato 200 OK
+            return ResponseEntity.ok(anime);
+        } else {
+            // Ritorna errore 404 se l'ID non esiste nel database Postgres
+            return ResponseEntity.notFound().build();
+        }
     }
 }
