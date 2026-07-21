@@ -138,11 +138,16 @@ app.get('/anime/:id', async (req, res) => {
             averageRating = (sum / ratingsData.length).toFixed(1) + " / 10";
         }
 
+        // NUOVO: Filtriamo l'array per tenere solo le recensioni che hanno un testo vero
+        const recensioniReali = ratingsData.filter(r => 
+            r.reviewText && r.reviewText !== "Nessun commento lasciato dall'utente."
+        );
+
         // Renderizziamo la pagina dei dettagli passando l'oggetto combinato
         res.render('details', {
             title: `Dettagli - ${animeData.title || animeData.name || 'Scheda'}`,
             anime: animeData,
-            ratings: ratingsData,
+            ratings: recensioniReali, // Passiamo le recensioni con testo
             averageRating: averageRating
         });
 
