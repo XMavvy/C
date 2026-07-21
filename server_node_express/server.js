@@ -114,40 +114,50 @@ app.get('/api/profiles', async (req, res) => {
 
 /**
  * Rotta per la pagina di dettaglio di un singolo anime.
- * Aggrega i dati statici di Spring Boot e i dati dinamici di MongoDB.
+ * Aggrega i dati statici dell'anime, i personaggi (Spring Boot) e le recensioni (MongoDB).
  */
 app.get('/anime/:id', async (req, res) => {
     const animeId = req.params.id;
 
     try {
-        // Eseguiamo le chiamate concorrenti con Axios verso i due microservizi
-        // 1. Dati statici dell'anime da Spring Boot (PostgreSQL)
-        // 2. Dati dinamici (es. valutazioni/recensioni) dal server MongoDB
+        // 1. Richiesta dati generali dell'anime da Spring Boot (PostgreSQL)
         const springBootRequest = axios.get(`http://127.0.0.1:8080/api/anime/${animeId}`);
-        const mongoDbRequest = axios.get(`http://127.0.0.1:3001/api/ratings/anime/${animeId}`).catch(() => ({ data: [] })); // Fallback se non ci sono ancora voti
+        
+        // 2. NUOVA: Richiesta dei personaggi associati all'anime da Spring Boot (PostgreSQL)
+        const springBootCharsRequest = axios.get(`http://127.0.0.1:8080/api/characters/anime/${animeId}`).catch(() => ({ data: [] }));
+        
+        // 3. Richiesta delle recensioni dal server MongoDB
+        const mongoDbRequest = axios.get(`http://127.0.0.1:3001/api/ratings/anime/${animeId}`).catch(() => ({ data: [] }));
 
-        const [springBootResponse, mongoDbResponse] = await Promise.all([springBootRequest, mongoDbRequest]);
+        // Eseguiamo tutte e tre le chiamate in parallelo per la massima efficienza
+        const [springBootResponse, charsResponse, mongoDbResponse] = await Promise.all([
+            springBootRequest,
+            springBootCharsRequest,
+            mongoDbRequest
+        ]);
 
         const animeData = springBootResponse.data;
+        const charactersData = charsResponse.data; // I dati dei personaggi ricevuti da Java
         const ratingsData = mongoDbResponse.data;
 
-        // Calcoliamo la media dei voti ricevuti da MongoDB (se presenti)
+        // Calcoliamo la media dei voti ricevuti da MongoDB
         let averageRating = "Nessuna valutazione";
         if (ratingsData && ratingsData.length > 0) {
             const sum = ratingsData.reduce((acc, curr) => acc + (Number(curr.rating) || 0), 0);
             averageRating = (sum / ratingsData.length).toFixed(1) + " / 10";
         }
 
-        // NUOVO: Filtriamo l'array per tenere solo le recensioni che hanno un testo vero
+        // Escludiamo le card con i commenti vuoti per pulire l'interfaccia
         const recensioniReali = ratingsData.filter(r => 
             r.reviewText && r.reviewText !== "Nessun commento lasciato dall'utente."
         );
 
-        // Renderizziamo la pagina dei dettagli passando l'oggetto combinato
+        // Renderizziamo la pagina passando tutti i dati aggregati alla vista Handlebars
         res.render('details', {
             title: `Dettagli - ${animeData.title || animeData.name || 'Scheda'}`,
             anime: animeData,
-            ratings: recensioniReali, // Passiamo le recensioni con testo
+            characters: charactersData, // <-- Passiamo l'array dei personaggi a Handlebars!
+            ratings: recensioniReali,
             averageRating: averageRating
         });
 

@@ -56,6 +56,39 @@
     </div>
 </div>
 
+<div class="card shadow-sm border-0 mb-5">
+    <div class="card-body p-4">
+        <h3 class="fw-bold mb-4 text-dark border-bottom pb-2">
+            <i class="bi bi-people me-2"></i>Cast & Personaggi
+        </h3>
+        
+        {{#if characters.length}}
+            <div class="row g-3">
+                {{#each characters}}
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                        <div class="card h-100 text-center border-0 bg-light shadow-xs d-flex flex-column justify-content-between p-3 rounded">
+                            <div class="d-flex flex-column align-items-center">
+                                <div class="rounded-circle bg-secondary-subtle d-flex align-items-center justify-content-center mb-2 shadow-sm" style="width: 65px; height: 65px;">
+                                    <i class="bi bi-person fs-3 text-secondary"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1 text-truncate w-100">{{this.name}}</h6>
+                                <span class="badge bg-primary-subtle text-primary rounded-pill px-2 py-1 small-font text-uppercase tracking-wider">
+                                    {{#if this.role}}{{this.role}}{{else}}Cast{{/if}}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                {{/each}}
+            </div>
+        {{else}}
+            <div class="text-center py-4 bg-light rounded border border-dashed">
+                <i class="bi bi-people text-muted display-6"></i>
+                <p class="text-muted mt-2 mb-0">Nessun personaggio associato a questo anime nel database di Postgres.</p>
+            </div>
+        {{/if}}
+    </div>
+</div>
+
 <div class="card shadow-sm border-0">
     <div class="card-body p-4">
         <h3 class="fw-bold mb-4 text-dark border-bottom pb-2"><i class="bi bi-chat-square-quote me-2"></i>Recensioni degli Utenti</h3>
