@@ -1,0 +1,17 @@
+package com.example.demo;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+
+@Repository
+public interface PersonRepository extends JpaRepository<Person, Long> {
+
+    @Query(value = "SELECT pd.person_mal_id AS personMalId, pd.name AS name, pd.image_url AS imageUrl, pvw.role AS role, pvw.language AS language " +
+                   "FROM person_details pd " +
+                   "INNER JOIN person_voice_works pvw ON pd.person_mal_id = pvw.person_mal_id " +
+                   "WHERE pvw.anime_mal_id = :animeId", nativeQuery = true)
+    List<VoiceActor> findVoiceActorsByAnimeId(@Param("animeId") Long animeId);
+}

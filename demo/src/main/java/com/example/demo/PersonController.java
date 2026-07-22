@@ -1,0 +1,20 @@
+package com.example.demo;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/people")
+@CrossOrigin(origins = "*")
+public class PersonController {
+
+    @Autowired
+    private PersonService personService;
+
+    @GetMapping("/anime/{animeId}")
+    public ResponseEntity<List<VoiceActor>> getVoiceActorsByAnimeId(@PathVariable Long animeId) {
+        return ResponseEntity.ok(personService.getVoiceActorsByAnimeId(animeId));
+    }
+}
