@@ -125,20 +125,26 @@ app.get('/anime/:id', async (req, res) => {
         
         // 2. NUOVA: Richiesta dei personaggi associati all'anime da Spring Boot (PostgreSQL)
         const springBootCharsRequest = axios.get(`http://127.0.0.1:8080/api/characters/anime/${animeId}`).catch(() => ({ data: [] }));
+
+        // 3. chiamata per i doppiatori
+        const springBootPeopleRequest = axios.get(`http://127.0.0.1:8080/api/people/anime/${animeId}`).catch(() => ({ data: [] }));
         
-        // 3. Richiesta delle recensioni dal server MongoDB
+        // 4. Richiesta delle recensioni dal server MongoDB
         const mongoDbRequest = axios.get(`http://127.0.0.1:3001/api/ratings/anime/${animeId}`).catch(() => ({ data: [] }));
 
         // Eseguiamo tutte e tre le chiamate in parallelo per la massima efficienza
-        const [springBootResponse, charsResponse, mongoDbResponse] = await Promise.all([
+        const [springBootResponse, charsResponse, peopleResponse, mongoDbResponse] = await Promise.all([
             springBootRequest,
             springBootCharsRequest,
+            springBootPeopleRequest,
             mongoDbRequest
         ]);
 
         const animeData = springBootResponse.data;
         const charactersData = charsResponse.data; // I dati dei personaggi ricevuti da Java
+        const voiceActorsData = peopleResponse.data;
         const ratingsData = mongoDbResponse.data;
+        const lingueDisponibili = [...new Set(voiceActorsData.map(actor => actor.language))].filter(Boolean).sort();
 
         // Calcoliamo la media dei voti ricevuti da MongoDB
         let averageRating = "Nessuna valutazione";
@@ -156,7 +162,9 @@ app.get('/anime/:id', async (req, res) => {
         res.render('details', {
             title: `Dettagli - ${animeData.title || animeData.name || 'Scheda'}`,
             anime: animeData,
-            characters: charactersData, // <-- Passiamo l'array dei personaggi a Handlebars!
+            characters: charactersData,
+            voiceActors: voiceActorsData, 
+            availableLanguages: lingueDisponibili, 
             ratings: recensioniReali,
             averageRating: averageRating
         });
