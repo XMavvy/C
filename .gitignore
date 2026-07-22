@@ -33,5 +33,4 @@ build/
 
 ### VS Code ###
 .vscode/
-
-application.properties
+demo/src/main/resources/application.properties
